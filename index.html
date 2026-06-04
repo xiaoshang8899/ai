@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社区精准广告投放平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: linear-gradient(150deg,#b71c1c,#d32f2f,#c62828);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: #fff;
+            border-radius: 22px;
+            box-shadow: 0 25px 60px rgba(80,0,0,0.35);
+            overflow: hidden;
+            text-align: center;
+        }
+        header {
+            background: linear-gradient(150deg,#990000,#c41e3a);
+            color: #ffffff;
+            padding: 50px 30px;
+        }
+        h1 { font-size: 42px; margin-bottom:12px; letter-spacing:2px; text-shadow:0 3px 8px rgba(0,0,0,0.2); }
+        .subtitle { font-size:18px; opacity:0.92; letter-spacing:1px; }
+        .content { padding:60px 40px; }
+        .info { background: #fff5f5; padding:26px; border-radius:14px; margin-bottom:45px; font-size:17px; line-height:1.8; color:#660000; border:1px solid #ffd6d6; }
+        .enter-btn { width: 75%; padding:22px 0; font-size:22px; font-weight:bold; letter-spacing:1px; border:none; border-radius:60px; background:linear-gradient(135deg,#c41e3a,#990000); color:#fff; cursor:pointer; box-shadow:0 10px 30px rgba(180,20,40,0.4); transition: all 0.3s ease; }
+        .enter-btn:hover { transform: translateY(-5px); box-shadow:0 15px 40px rgba(180,20,40,0.55); background:linear-gradient(135deg,#d82847,#a80000); }
+        .enter-btn:active { transform: translateY(2px); }
+        .copyright{ background:#f7f0f0; padding:25px 20px; font-size:14px; color:#772222; border-top:1px solid #ffdddd; margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>社区精准广告投放平台</h1>
+            <p class="subtitle">社区门口AI电子屏一站式投放</p>
+        </header>
+
+        <div class="content">
+            <div class="info">
+                <strong>平台简介</strong><br>
+                全上海多小区物业官方合作，AI智能统计小区人流计费、精准社区广告投放，广告主自助充值、自主选小区投放，数据实时对账。
+            </div>
+
+            <button class="enter-btn" onclick="location.href='adv_dashboard.html'">
+                进入广告主运营控制台
+            </button>
+        </div>
+
+        <div class="copyright">
+            ©2025 上海社区精准广告投放管理系统 版权所有 上海彤愿文化传播有限公司<br>
+            客服热线：021-56127086 | 工作日 9:00-18:00 在线 24小时应急：13370079819
+        </div>
+    </div>
+</body>
+</html>
