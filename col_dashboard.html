@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广告实时清算大屏</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
+        body{background:#0F172A;color:#fff;padding:24px;max-width:1000px;margin:0 auto}
+        .head{background:#1E293B;padding:20px;border-radius:12px;margin-bottom:20px}
+        .balance{color:#ff4444;font-size:24px;font-weight:bold;margin:10px 0}
+        .card{background:#1E293B;padding:16px;border-radius:10px;margin:10px 0;display:flex;justify-content:space-between}
+        .back{width:100%;padding:14px;background:#2563eb;color:#fff;border:none;border-radius:10px;margin-top:12px;font-size:16px;cursor:pointer}
+        .btn-view { background:#10b981; }
+        #expire{margin-top:8px;color:#ffbc69;display:none;}
+    </style>
+</head>
+<body>
+
+<div class="head">
+    <h2>广告实时投放大屏</h2>
+    <div>账户总余额：<span class="balance" id="balance">0</span> 分</div>
+    <div id="expire"></div>
+</div>
+
+<div id="list"></div>
+
+<button class="back btn-view" onclick="location.href='dashboard.html'">查看资产财务对账看板</button>
+<button class="back" onclick="location.href='adv_dashboard.html'">返回广告主控台</button>
+
+<script>
+const user = localStorage.getItem("CURRENT_USER");
+if(!user) {
+    alert("会话鉴权失败，请先登录账户控制台！");
+    location.href = "adv_dashboard.html";
+}
+
+const coms = JSON.parse(localStorage.getItem("COMMUNITY_ALL_" + user) || "[]");
+const list = document.getElementById("list");
+const expireDom = document.getElementById("expire");
+
+function updateBalance() {
+    let bal = Number(localStorage.getItem("BALANCE_" + user) || 0);
+    let exp = Number(localStorage.getItem("EXPIRE_" + user) || 0);
+    document.getElementById("balance").innerText = bal;
+    
+    if (bal > 0) {
+        expireDom.style.display = "none";
+        return false; // 有钱，发布进行中
+    } else {
+        expireDom.style.display = "block";
+        if (exp === 0) {
+            expireDom.innerText = "🚨 广告已暂停：账户余额已归零！";
+        } else if (Date.now() > exp) {
+            expireDom.innerText = "❌ 广告已永久关停：已超7天充值续费保护期，数据源锁死。";
+        } else {
+            let left = ((exp - Date.now()) / (1000 * 3600 * 24)).toFixed(2);
+            expireDom.innerText = `⚠️ 广告暂停中：额度已耗尽，处于 7 天充值保护期（剩 ${left} 天），请尽快充值激活。`;
+        }
+        return true; // 已熔断停机
+    }
+}
+
+coms.forEach(name => {
+    let key = "PEOPLE_" + user + "_" + name;
+    let num = Number(localStorage.getItem(key)) || 0; // 强制数字化转换，规避隐式转换逻辑错漏
+
+    let card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+        <div>${name}</div>
+        <div>到访：<span id="${key}">${num}</span> 人</div>
+    `;
+    list.appendChild(card);
+
+    setInterval(() => {
+        // 1. 拦截守卫：一旦触发停机状态（超期或归零处于保护期），立即熔断，不计数不扣费
+        let isStopped = updateBalance();
+        if (isStopped) return;
+
+        let bal = Number(localStorage.getItem("BALANCE_" + user) || 0);
+        if (bal <= 0) return;
+
+        // 2. 正常到访计数并扣费
+        num++;
+        localStorage.setItem(key, num);
+        document.getElementById(key).innerText = num;
+
+        bal--;
+        localStorage.setItem("BALANCE_" + user, bal);
+        
+        // 3. 完美的财务记账单与里程碑分红（仅在到访满10人时触发，不干涉余额归零判定）
+        if(num % 10 === 0) {
+            let ledger = JSON.parse(localStorage.getItem("LEDGER_" + user) || "[]");
+            
+            ledger.unshift({
+                desc: `感应核销 (点位:${name})`,
+                time: new Date().toLocaleString(),
+                amount: `-10 分`,
+                class: 'minus'
+            });
+            
+            // 触发系统原始盘周期性分红回流
+            bal += 3;
+            localStorage.setItem("BALANCE_" + user, bal);
+            
+            ledger.unshift({
+                desc: `节点分红回流资产 (${name})`,
+                time: new Date().toLocaleString(),
+                amount: `+3 分`,
+                class: 'plus'
+            });
+            
+            if(ledger.length > 50) ledger = ledger.slice(0, 50);
+            localStorage.setItem("LEDGER_" + user, JSON.stringify(ledger));
+        }
+
+        // 4. 精准监控：钱真正扣完的绝对瞬间，记入动态台账并锁死 7 天保护墙
+        if (bal === 0) {
+            let ledger = JSON.parse(localStorage.getItem("LEDGER_" + user) || "[]");
+            ledger.unshift({
+                desc: `警告：账户额度已完全耗尽，广告发布暂时关停！`,
+                time: new Date().toLocaleString(),
+                amount: `0 分`,
+                class: 'minus'
+            });
+            localStorage.setItem("LEDGER_" + user, JSON.stringify(ledger));
+
+            // 写入精确的7天无缝保护期
+            let protectEndTime = Date.now() + 7 * 24 * 60 * 60 * 1000;
+            localStorage.setItem("EXPIRE_" + user, protectEndTime);
+        }
+
+        // 5. 实时刷新大屏视觉UI
+        updateBalance();
+    }, 3000);
+});
+
+updateBalance();
+</script>
+</body>
+</html>
