@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广告主控制台</title>
+    <style>
+        body { background: #0f172a; color: white; font-family: sans-serif; padding: 20px; }
+        .container { max-width: 540px; margin: 0 auto; background: #1e293b; padding: 25px; border-radius: 16px; }
+        h2 { text-align: center; color: #38bdf8; margin-bottom: 20px; }
+        input { width: 100%; padding: 11px; border-radius: 8px; border: none; background: #0f172a; color: white; font-size: 15px; margin-bottom:9px; }
+        .btn-group { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom:12px; }
+        button { flex:1; padding: 12px; border:none; border-radius:8px; font-size:15px; cursor: pointer; }
+        .btn-recharge { background:#10b981; color:white; }
+        .btn-login { background:#38bdf8; color:white; }
+        .btn-info{background:#f97316;color:#fff}
+        .btn-select-all { background:#f59e0b; color:white; margin-bottom:10px; width:100%; }
+        .panel { display:none; margin-top:20px; }
+        .info { background:#0f172a; padding:14px; border-radius:8px; margin:9px 0; }
+        .balance { color:#ef4444; font-size:21px; font-weight:bold; }
+        .community-list { margin:14px 0; max-height:210px; overflow-y:auto; }
+        .community-item { display:block; margin-bottom:7px; }
+        .detail-box{background:#273449;padding:16px;border-radius:10px;margin-top:15px;display:none;white-space:pre-line;line-height:1.7}
+        .industry-box{margin:10px 0;}
+        label{font-size:14px;color:#b8c8e0;display:block;margin:4px 0 3px;}
+        select {width:100%;padding:10px;border-radius:6px;background:#0f172a;color:#fff;border:none;margin-bottom:9px;}
+        .tip{color:#999;font-size:13px;margin:6px 0}
+        .btn-submit { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>广告主控制台</h2>
+        <input id="code" placeholder="请输入16位充值验证码">
+        <div class="tip">首次充值需填写基本资料；已充值账户直接输入验证码点“进入”可重调选点或看大屏。</div>
+
+        <label>广告主姓名</label>
+        <input id="userName" placeholder="首次充值必填">
+        <label>联系手机号码</label>
+        <input id="phone" placeholder="首次充值必填，接收充值短信">
+
+        <div class="btn-group">
+            <button class="btn-recharge" onclick="recharge()">充值</button>
+            <button class="btn-login" onclick="login()">进入</button>
+            <button class="btn-info" onclick="checkDetail()">查询账号详情</button>
+        </div>
+
+        <div class="industry-box">
+            <label>投放所属行业（首次充值选择）</label>
+            <select id="industrySel">
+                <option value="餐饮美食">餐饮美食</option>
+                <option value="教育培训">教育培训</option>
+                <option value="房产装修">房产装修</option>
+                <option value="美容养生">美容养生</option>
+                <option value="商超零售">商超零售</option>
+                <option value="汽车服务">汽车服务</option>
+                <option value="其他行业">其他行业</option>
+            </select>
+        </div>
+
+        <div class="panel" id="panel">
+            <div class="info">账户编号：<b id="userCode"></b></div>
+            <div class="info">广告余额：<span class="balance" id="balance">0</span> 分</div>
+
+            <button class="btn-select-all" onclick="toggleAll()">全选 / 取消全选小区</button>
+
+            <div class="community-list" id="comList">
+                <label class="community-item"><input type="checkbox" value="永兴路灵亿大厦"> 永兴路灵亿大厦</label>
+                <label class="community-item"><input type="checkbox" value="菊泉路宝沁苑"> 菊泉路宝沁苑</label>
+                <label class="community-item"><input type="checkbox" value="广中西路广袤苑"> 广中西路广袤苑</label>
+                <label class="community-item"><input type="checkbox" value="宝山盘古路丽景翠庭"> 宝山盘古路丽景翠庭</label>
+                <label class="community-item"><input type="checkbox" value="杨浦政府路东方家园"> 杨浦政府路东方家园</label>
+                <label class="community-item"><input type="checkbox" value="广中西路818弄广中小区"> 广中西路818弄广中小区</label>
+                <label class="community-item"><input type="checkbox" value="闸北灵石路888弄绿苑公寓"> 闸北灵石路888弄绿苑公寓</label>
+                <label class="community-item"><input type="checkbox" value="灵石路896弄"> 灵石路896弄</label>
+                <label class="community-item"><input type="checkbox" value="沪太路1188弄北海公寓"> 沪太路1188弄北海公寓</label>
+                <label class="community-item"><input type="checkbox" value="场中路场中公寓"> 场中路场中公寓</label>
+                <label class="community-item"><input type="checkbox" value="场中路海运大厦"> 场中路海运大厦</label>
+                <label class="community-item"><input type="checkbox" value="静安运城路芳沁园"> 静安运城路芳沁园</label>
+                <label class="community-item"><input type="checkbox" value="徐汇长峰小区"> 徐汇长峰小区</label>
+                <label class="community-item"><input type="checkbox" value="浦东长青路教师公寓"> 浦东长青路教师公寓</label>
+                <label class="community-item"><input type="checkbox" value="静安区灵石路远龙公寓"> 静安区灵石路远龙公寓</label>
+            </div>
+
+            <button class="btn-submit" onclick="saveCommunity()">确认绑定小区并进入大屏</button>
+        </div>
+
+        <div class="detail-box" id="detailBox"></div>
+    </div>
+
+    <script>
+    function toggleAll() {
+        let boxes = document.querySelectorAll(".community-item input");
+        if(boxes.length === 0) return;
+        let first = boxes[0].checked;
+        boxes.forEach(box => box.checked = !first);
+    }
+
+    function recharge() {
+        let code = document.getElementById("code").value.trim().toUpperCase();
+        let userName = document.getElementById("userName").value.trim();
+        let phone = document.getElementById("phone").value.trim();
+        let industry = document.getElementById("industrySel").value;
+
+        if (!code) return alert("请输入验证码");
+        if (!userName) return alert("首次充值必须填写姓名");
+        if (!phone) return alert("首次充值必须填写手机号");
+        if (localStorage.getItem("USED_" + code)) return alert("该验证码已完成充值绑定小区，无法重复充值！");
+
+        let securePool = JSON.parse(localStorage.getItem('ty_secure_key_pool') || '{}');
+        if (Object.keys(securePool).length > 0 && !securePool[code]) {
+            return alert("❌ 该验证码不存在或无效！请向管理员获取正确的16位卡密。");
+        }
+
+        let targetPoints = securePool[code] ? Number(securePool[code]) : 1000;
+
+        localStorage.setItem("USED_" + code, "true");
+        localStorage.setItem("BALANCE_" + code, targetPoints);
+        localStorage.setItem("INDUSTRY_" + code, industry);
+        localStorage.setItem("RECHARGE_TIME_" + code, new Date().toLocaleString());
+        localStorage.setItem("RECHARGE_MONEY_" + code, targetPoints); 
+        localStorage.setItem("USERNAME_" + code, userName);
+        localStorage.setItem("PHONE_" + code, phone);
+        
+        // 充值激活时彻底清空保护期，资产处于满血状态
+        localStorage.removeItem("EXPIRE_" + code);
+
+        // 初始化动态财务明细底座
+        let initLedger = [{
+            desc: `广告主官方开户激活充值 (${industry})`,
+            time: new Date().toLocaleString(),
+            amount: `+${targetPoints} 分`,
+            class: 'plus'
+        }];
+        localStorage.setItem("LEDGER_" + code, JSON.stringify(initLedger));
+
+        localStorage.setItem("CURRENT_USER", code);
+        alert(`🎉 充值成功！成功识别系统密保卡，注入面额：${targetPoints} 分。请勾选小区完成发布。`);
+        showPanel();
+    }
+
+    function login() {
+        let code = document.getElementById("code").value.trim().toUpperCase(); 
+        if (!code) return alert("请输入验证码");
+        if (!localStorage.getItem("USED_" + code)) return alert("验证码未充值，请先完成首次充值");
+        
+        // 刚性时效卫士：只有在额度全耗尽、触发了7天保护期、且当前时间超过该期限时才彻底拒绝访问
+        let bal = Number(localStorage.getItem("BALANCE_" + code) || 0);
+        let expire = Number(localStorage.getItem("EXPIRE_" + code) || 0);
+        if (bal <= 0 && expire > 0 && Date.now() > expire) {
+            return alert("❌ 该账户余额已归零，且已超过 7 天充值续费保护期，系统已强制锁死关停账户！");
+        }
+        
+        localStorage.setItem("CURRENT_USER", code);
+        showPanel();
+    }
+
+    function showPanel() {
+        let user = localStorage.getItem("CURRENT_USER");
+        document.getElementById("panel").style.display = "block";
+        document.getElementById("userCode").innerText = user;
+        document.getElementById("balance").innerText = localStorage.getItem("BALANCE_" + user);
+        
+        // 读取已有绑定小区点位状态，实现完美表单状态复原
+        let savedComs = JSON.parse(localStorage.getItem("COMMUNITY_ALL_" + user) || "[]");
+        document.querySelectorAll(".community-item input").forEach(box => {
+            box.checked = savedComs.includes(box.value);
+        });
+    }
+
+    function saveCommunity() {
+        let user = localStorage.getItem("CURRENT_USER");
+        let list = [];
+        document.querySelectorAll(".community-item input:checked").forEach(cb => list.push(cb.value));
+        if (list.length === 0) return alert("至少勾选一个小区进行投放绑点");
+        localStorage.setItem("COMMUNITY_ALL_" + user, JSON.stringify(list));
+        alert("小区点位绑定成功，进入实时投放大屏");
+        location.href = "col_dashboard.html";
+    }
+
+    function checkDetail() {
+        let code = document.getElementById("code").value.trim().toUpperCase(); 
+        let box = document.getElementById("detailBox");
+        box.style.display = "none";
+        if (!code || !localStorage.getItem("USED_" + code)) return alert("暂无该验证码充值记录");
+        
+        let phone = localStorage.getItem("PHONE_" + code);
+        let uname = localStorage.getItem("USERNAME_" + code);
+        let money = localStorage.getItem("RECHARGE_MONEY_" + code);
+        let balance = localStorage.getItem("BALANCE_" + code);
+        let industry = localStorage.getItem("INDUSTRY_" + code);
+        let comArr = JSON.parse(localStorage.getItem("COMMUNITY_ALL_" + code) || "[]");
+        let cTime = localStorage.getItem("RECHARGE_TIME_" + code);
+
+        box.innerText = `【验证码：${code}】\n姓名：${uname}\n预留手机号：${phone}\n投放行业：${industry}\n初始充值积分：${money}分\n当前可用余额：${balance}分\n已绑点位小区：${comArr.join("、")||"无"}\n首次充值时间：${cTime}`;
+        box.style.display = "block";
+    }
+    </script>
+</body>
+</html>
