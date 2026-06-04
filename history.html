@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>账本明细</title>
+    <style>
+        body { background: #020617; color: #f8fafc; font-family: sans-serif; padding: 20px; padding-bottom: 90px; }
+        h3 { font-weight: 400; color: #94a3b8; }
+        .list { margin-top: 20px; }
+        .item { display: flex; justify-content: space-between; padding: 15px; border-bottom: 1px solid #1e293b; font-size: 0.9rem; }
+        .time { color: #64748b; font-size: 0.7rem; margin-top: 4px; }
+        .minus { color: #ef4444; font-weight: bold; }
+        .plus { color: #22c55e; font-weight: bold; }
+        nav { position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-around; font-size: 0.9rem; background: #0f172a; padding: 22px 0; border-top: 1px solid #1e293b; }
+        nav a { color: #64748b; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <h3>实时清算流水 (智能分布式节点对账)</h3>
+    <div class="list" id="ledgerList">
+        <!-- 此处数据已全线重构为动态异步渲染机制 -->
+    </div>
+
+    <nav>
+        <a href="dashboard.html">资产看板</a>
+        <a href="#" style="color:#38bdf8; font-weight:bold;">账本明细</a>
+        <a href="col_dashboard.html">返回投放大屏</a>
+    </nav>
+
+    <script>
+        const user = localStorage.getItem('CURRENT_USER');
+        if(!user) {
+            alert("会话鉴权失败！");
+            location.href = "adv_dashboard.html";
+        }
+
+        const ledgerList = document.getElementById("ledgerList");
+        let listArr = JSON.parse(localStorage.getItem("LEDGER_" + user) || "[]");
+
+        if(listArr.length === 0) {
+            ledgerList.innerHTML = `<div style="text-align:center; color:#475569; padding:50px 0; font-size:14px;">大屏清算中心暂未初始化产生第一笔感应核销流水...</div>`;
+        } else {
+            let html = "";
+            listArr.forEach(item => {
+                html += `
+                <div class="item">
+                    <div>
+                        <div>${item.desc}</div>
+                        <div class="time">${item.time}</div>
+                    </div>
+                    <div class="${item.class}">${item.amount}</div>
+                </div>`;
+            });
+            ledgerList.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
