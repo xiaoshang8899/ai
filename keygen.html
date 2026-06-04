@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>彤愿文化 - 超级管理员专属密钥发行云中心</title>
+    <style>
+        body { background: #0f172a; color: white; font-family: sans-serif; padding: 30px; text-align: center; }
+        .container { max-width: 600px; margin: 0 auto; background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        h3 { color: #f59e0b; margin-top: 0; letter-spacing: 1px; }
+        .admin-lock-box { background: #334155; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px dashed #ef4444; }
+        .admin-lock-box input { padding: 10px; border-radius: 6px; border: none; width: 60%; font-size: 16px; text-align: center; letter-spacing: 2px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.9rem; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: center; }
+        th { background: #0f172a; color: #38bdf8; }
+        .btn { border: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; font-size: 1rem; margin-top: 15px; transition: 0.3s; }
+        #genBtn { background: #64748b; color: white; cursor: not-allowed; }
+        #copyBtn { background: #3b82f6; color: white; cursor: pointer; margin-left: 10px; display: none; }
+        #copyBtn:hover { background: #2563eb; }
+        textarea { width: 100%; height: 200px; margin-top: 15px; background: #0f172a; color: #10b981; border: 1px solid #334155; padding: 10px; border-radius: 6px; font-family: monospace; box-sizing: border-box; cursor: pointer; }
+        .status-tag { color: #ef4444; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h3>🔒 彤愿文化·最高权限卡券密保中心</h3>
+        <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px;">警告：本页面涉及公司核心资金卡密发行，仅限超级管理员操作</p>
+        
+        <div class="admin-lock-box">
+            <label style="display:block; margin-bottom:8px; font-size:14px; color:#cbd5e1;">请输入超级管理员身份安全密钥：</label>
+            <input type="password" id="adminPwd" placeholder="🔑 请输入SuperAdmin特权密码" oninput="verifyAdmin()">
+            <div id="lockStatus" style="margin-top: 8px; font-size: 13px;" class="status-tag">当前状态：权限锁闭 ❌</div>
+        </div>
+
+        <table>
+            <tr><th>卡券类型</th><th>面额积分 (点)</th><th>配比数量 (张)</th></tr>
+            <tr><td>299元专属卡</td><td>299</td><td>2000 张</td></tr>
+            <tr><td>999元优质卡</td><td>999</td><td>2000 张</td></tr>
+            <tr><td>1.2万元核心卡</td><td>12000</td><td>800 张</td></tr>
+            <tr><td>2.4万元超级卡</td><td>24000</td><td>200 张</td></tr>
+            <tr style="font-weight: bold; color: #f59e0b;"><td>总计</td><td>--</td><td>5000 张</td></tr>
+        </table>
+
+        <div style="display: flex; justify-content: center;">
+            <button id="genBtn" class="btn" onclick="generateKeys()" disabled>⚡ 请先验证管理员密码</button>
+            <button id="copyBtn" class="btn" onclick="copyToClipboard()">📋 一键复制全部卡密</button>
+        </div>
+        
+        <textarea id="output" readonly onclick="this.select()" placeholder="核心高安全数据区。通过高级鉴权后，16位现金级密保数据将在此展现...点击此框可快速全选..."></textarea>
+    </div>
+
+    <script>
+        const MASTER_SUPER_PASSWORD = "TY13370079819"; 
+
+        function verifyAdmin() {
+            const pwdInput = document.getElementById("adminPwd").value.trim();
+            const genBtn = document.getElementById("genBtn");
+            const lockStatus = document.getElementById("lockStatus");
+
+            if (pwdInput === MASTER_SUPER_PASSWORD) {
+                genBtn.disabled = false;
+                genBtn.style.background = "#10b981"; 
+                genBtn.style.cursor = "pointer";
+                genBtn.innerText = "⚡ 立即生成并追加锁定 5000 个高保密卡密";
+                lockStatus.innerText = "当前状态：权限解封，已获最高发行授权！ 🔓";
+                lockStatus.style.color = "#10b981";
+            } else {
+                genBtn.disabled = true;
+                genBtn.style.background = "#64748b";
+                genBtn.style.cursor = "not-allowed";
+                genBtn.innerText = "⚡ 请先验证管理员密码";
+                lockStatus.innerText = "当前状态：权限锁闭 ❌";
+                lockStatus.style.color = "#ef4444";
+                document.getElementById('copyBtn').style.display = 'none';
+            }
+        }
+
+        function generateKeys() {
+            const pwdInput = document.getElementById("adminPwd").value.trim();
+            if (pwdInput !== MASTER_SUPER_PASSWORD) return alert("非法操作！");
+
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const usedKeys = new Set();
+            
+            // 读取现有资金密保池，避免覆盖之前发行的卡密
+            let existingPool = JSON.parse(localStorage.getItem('ty_secure_key_pool') || '{}');
+            Object.keys(existingPool).forEach(k => usedKeys.add(k));
+
+            const result = [];
+
+            function makeUniqueKey() {
+                while (true) {
+                    let k = "";
+                    for (let i = 0; i < 16; i++) { 
+                        k += letters.charAt(Math.floor(Math.random() * letters.length));
+                    }
+                    if (!usedKeys.has(k)) {
+                        usedKeys.add(k);
+                        return k;
+                    }
+                }
+            }
+
+            for(let i=0; i<2000; i++) result.push({ key: makeUniqueKey(), val: 299 });
+            for(let i=0; i<2000; i++) result.push({ key: makeUniqueKey(), val: 999 });
+            for(let i=0; i<800; i++)  result.push({ key: makeUniqueKey(), val: 12000 });
+            for(let i=0; i<200; i++)  result.push({ key: makeUniqueKey(), val: 24000 });
+
+            result.sort(() => Math.random() - 0.5);
+
+            let txt = "卡号密钥,卡面额(积分)\n";
+            const storageObj = {};
+            
+            result.forEach(item => {
+                txt += `${item.key},${item.val}\n`;
+                storageObj[item.key] = item.val;
+            });
+
+            document.getElementById('output').value = txt;
+            
+            // 采用安全合并，保留存量
+            let finalPool = Object.assign({}, existingPool, storageObj);
+            localStorage.setItem('ty_secure_key_pool', JSON.stringify(finalPool));
+            
+            document.getElementById('copyBtn').style.display = 'inline-block';
+            alert("【特权增量发行成功】5000张高强度现金级卡密已合并切入系统底座！");
+        }
+
+        function copyToClipboard() {
+            const output = document.getElementById('output');
+            if (!output.value || output.value.startsWith('核心高安全数据区')) {
+                alert('请先生成卡密再执行复制！');
+                return;
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(output.value).then(() => {
+                    alert('📋 成功复制 5000 个卡密到剪贴板！\n现在您可以直接打开 Excel 进行粘贴归档。');
+                }).catch(err => {
+                    fallbackCopy(output);
+                });
+            } else {
+                fallbackCopy(output);
+            }
+        }
+
+        function fallbackCopy(output) {
+            output.select(); 
+            try {
+                const success = document.execCommand('copy');
+                if(success) {
+                    alert('📋 成功复制 5000 个卡密到剪贴板！');
+                } else {
+                    alert('复制失败，请手动按 Ctrl + C 进行复制。');
+                }
+            } catch (err) {
+                alert('复制失败，请手动按 Ctrl + C 进行复制。');
+            }
+        }
+    </script>
+</body>
+</html>

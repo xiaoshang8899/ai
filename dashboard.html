@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广告投放清算｜实时消费</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:微软雅黑}
+        body{background:#f0f9ff;padding:22px}
+        .main{max-width:840px;margin:0 auto;background:#fff;border-radius:16px;padding:30px;box-shadow:0 12px 30px rgba(0,0,0,0.08)}
+        .head-box{background:#2563eb;color:#fff;padding:20px;border-radius:12px;margin-bottom:24px}
+        .head-box h3{margin-bottom:8px;font-size:22px}
+        .balance-box{background:#ecfccb;padding:18px;border-radius:10px;border-left:5px solid #159e47;margin-bottom:25px}
+        .community-title{font-size:18px;color:#1e40af;font-weight:bold;margin-bottom:12px}
+        .community-wrap{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
+        .com-item{padding:7px 12px;border:1px solid #cbd5e1;border-radius:7px;background:#f7fafc}
+        .cost-box{background:#fff1f3;padding:20px;border-radius:12px}
+        .cost-row{margin:9px 0;font-size:16.5px}
+        .back-btn{width:100%;margin-top:15px;padding:15px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-size:17px;cursor:pointer}
+        .history-btn { background: #f97316; }
+    </style>
+</head>
+<body>
+<div class="main">
+    <div class="head-box">
+        <h3>广告主投放管理中心</h3>
+        <p>激活账户密保：<span id="codeShow"></span></p>
+    </div>
+
+    <div class="balance-box">
+        <p>本次账户初始充值：<span id="addMoney">0</span> 分</p>
+        <p style="font-size:21px;font-weight:bold;margin-top:7px">账户原始分红盘：<span id="initBalance">0</span> 分</p>
+    </div>
+
+    <div class="community-title">已选定投放社区点位：</div>
+    <div class="community-wrap" id="comList"></div>
+
+    <div class="cost-box">
+        <div class="cost-row">单个客流单次扣费：1 分</div>
+        <div class="cost-row">已绑点位总数：<span id="comCount">0</span> 个</div>
+        <div class="cost-row">累计已被清算净额：<span id="dayCost">0</span> 分</div>
+        <div class="cost-row" style="font-weight:bold;color:#e13939">动态清算后剩余总余额：<span id="leftBalance">0</span> 分</div>
+    </div>
+
+    <button class="back-btn history-btn" onclick="location.href='history.html'">查看财务账本明细流</button>
+    <button class="back-btn" onclick="location.href='col_dashboard.html'">返回实时投放大屏</button>
+</div>
+
+<script>
+    const user = localStorage.getItem('CURRENT_USER');
+    if(!user) {
+        alert("安全验证失效，请从控制台进入");
+        location.href='adv_dashboard.html';
+    }
+
+    const totalMoney = Number(localStorage.getItem('RECHARGE_MONEY_' + user)) || 0;
+    const currentBalance = Number(localStorage.getItem('BALANCE_' + user)) || 0;
+    const comArr = JSON.parse(localStorage.getItem('COMMUNITY_ALL_' + user) || '[]');
+
+    // 动态统计清算消耗差值，避免产生非正常负数
+    const totalCost = Math.max(0, totalMoney - currentBalance);
+
+    document.getElementById('codeShow').innerText = user;
+    document.getElementById('addMoney').innerText = totalMoney;
+    document.getElementById('initBalance').innerText = totalMoney;
+    document.getElementById('comCount').innerText = comArr.length;
+    document.getElementById('dayCost').innerText = totalCost;
+    document.getElementById('leftBalance').innerText = currentBalance;
+
+    let html = '';
+    comArr.forEach(name => {
+        html += `<div class="com-item">${name}</div>`;
+    });
+    document.getElementById('comList').innerHTML = html || '<span style="color:#999">暂未绑定任何点位</span>';
+</script>
+</body>
+</html>
